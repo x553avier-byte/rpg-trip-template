@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 關西冒險手冊（示範範本）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+
+  <!-- Top Wooden HUD -->
+  <header class="hud-header">
+    <div class="hud-top">
+      <div class="player-badge" onclick="switchTab('party')">
+        <div class="avatar-frame">
+          <img id="hud-avatar" class="avatar-img" src="sprites/hero1.gif" alt="角色走路小人" />
+        </div>
+        <div class="player-info">
+          <h1>
+            <span id="hud-name">林小勇</span>
+            <span id="sync-badge" class="sync-pill sync-local">● 本機模式</span>
+          </h1>
+          <div class="sub" id="hud-subtitle">點擊切換勇者 ｜ 行李 0/0 ｜ 託運 0kg</div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="captain-hud-btn" class="captain-header-btn visible" onclick="switchTab('captain')">👑 隊長</button>
+        <button class="sos-header-btn" onclick="switchTab('sos')">🆘 迷路</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">已儲存！</div>
+
+  <!-- Tavern Interactive Dialog Modal -->
+  <div id="tavern-modal" class="modal-backdrop" onclick="if(event.target===this) closeTavernDialog()">
+    <div class="sdv-box modal-panel">
+      <h3 id="tavern-modal-title" class="section-title" style="margin-bottom:10px;"></h3>
+      <div id="tavern-modal-body" style="font-size:16px; color:var(--ink-main); margin-bottom:14px;"></div>
+      <div id="tavern-modal-actions" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;"></div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- =======================================================================
+         VIEW 0: THREE.JS ADVENTURE TAVERN (冒險者酒館交誼廳，放在最後一格)
+         ======================================================================= -->
+    <section id="view-tavern" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>🍺 家族冒險酒館交誼廳</span>
+          <span id="tavern-online-badge" class="wood-badge">🟢 1 / 9 人在酒館</span>
+        </h2>
+
+        <!-- Three.js 3D 寬敞酒館互動舞台（隱形搖桿拖曳 ＋ 點擊互動） -->
+        <div class="tavern-stage-shell" id="tavern-stage-shell">
+          <div class="tavern-top-bar">
+            <div id="tavern-nearby-hint" class="tavern-hint-pill">🕹️ 拖曳滑動自由走 ｜ 點傳送門進入 ｜ 點家人微笑 😊</div>
+          </div>
+
+          <div id="tavern-canvas-wrap"></div>
+
+          <!-- 隱形浮動搖桿指示器 -->
+          <div id="floating-joy-base" class="floating-joy-base">
+            <div id="floating-joy-knob" class="floating-joy-knob"></div>
+          </div>
+
+          <div class="tavern-overlay-controls">
+            <button type="button" id="tavern-interact-btn" class="sdv-btn sdv-btn-gold">✨ 互動</button>
+          </div>
+        </div>
+
+        <!-- 冒險場景傳送門清單（未來擴充新旅遊場景入口） -->
+        <div class="adventure-portal-grid">
+          <div class="portal-card osaka-active">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:18px; color:var(--crimson-dark);">🏯 2027 大阪關西遠征</strong>
+                <span class="wood-badge" style="background:var(--leaf-green);">進行中</span>
+              </div>
+              <div style="font-size:14.5px; color:var(--ink-muted); margin-top:4px;">
+                <span id="portal-trip-summary">2027/01/21 - 01/23 ｜ 3 位遠征團員 ＋ 1 位應援團</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="sdv-btn sdv-btn-gold sdv-btn-sm" style="flex:1;" onclick="switchTab('quest')">🚪 直接進入大阪行程</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-osaka')">🚶 走到傳送門</button>
+            </div>
+          </div>
+
+          <div class="portal-card future-portal">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong style="font-size:18px; color:var(--sky-dark);">🧭 未來冒險傳送陣</strong>
+                <span class="wood-badge supporter">籌備中</span>
+              </div>
+              <div style="font-size:14.5px; color:var(--ink-muted); margin-top:4px;">
+                預留東京、北海道、九州等下一趟家族冒險入口，從酒館一鍵切換！
+              </div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button class="sdv-btn sdv-btn-blue sdv-btn-sm" style="flex:1;" onclick="openFuturePortalDialog()">✨ 查看未來場景</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="TavernEngine.walkToPortal('portal-future')">🚶 走到傳送陣</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 1: PARTY & CHARACTER SELECT (預設第一頁：冒險者廣場＋個人檔案)
+         ======================================================================= -->
+    <section id="view-party" class="view-section active">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>🌾 關西冒險小鎮廣場</span>
+          <span id="online-count-badge" class="wood-badge">🟢 1 / 4 人上線</span>
+        </h2>
+
+        <!-- 上方：冒險者像素小人與上線狀態 -->
+        <div class="sprite-plaza">
+          <div id="sprite-roster" class="sprite-roster"></div>
+        </div>
+
+        <!-- 下方：選中成員的詳細個人冒險者資料與立繪 -->
+        <div id="member-profile-panel"></div>
+      </div>
+
+      <div class="sdv-box">
+        <h2 class="section-title"><span>📡 家族即時連線佈告欄</span></h2>
+        <div id="sync-status-detail" style="font-size:15.5px; color:var(--ink-main);"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: LUGGAGE CHECKLIST (行李記事本)
+         ======================================================================= -->
+    <section id="view-bag" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>🎒 <span id="bag-owner-name">林小勇</span>的行李記事本</span>
+          <span id="bag-progress-text" class="wood-badge">0 / 0</span>
+        </h2>
+
+        <!-- 留守應援團瀏覽提示（非大阪行成員顯示） -->
+        <div id="bag-supporter-notice" style="display:none;"></div>
+
+        <!-- 大阪團員專屬行李區塊 -->
+        <div id="bag-traveler-section">
+          <div class="sdv-bar-wrap" style="height:16px; margin-bottom:13px;">
+            <div id="bag-progress-bar" class="sdv-bar-fill" style="width:0%"></div>
+          </div>
+
+          <div class="sdv-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#fff6db;">
+            <div style="font-size:16px;">
+              ⚖️ 目前託運行李：<strong id="bag-weight-quick">0.0 / 23 kg</strong>
+            </div>
+            <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="switchTab('loot')">🧰 去寶箱更新重量＆戰利品 ➔</button>
+          </div>
+
+          <div class="todo-add-row">
+            <input type="text" id="new-item-input" class="sdv-input" placeholder="新增要帶的東西（例：常備藥、眼鏡）..." />
+            <button class="sdv-btn sdv-btn-gold" onclick="addTodoItem()" style="white-space:nowrap;">＋新增</button>
+          </div>
+
+          <div id="checklist-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 3: TREASURE CHEST / LOOT & LUGGAGE WEIGHT (寶箱＆行李重量)
+         ======================================================================= -->
+    <section id="view-loot" class="view-section">
+
+      <!-- Luggage Weight Tracker Box -->
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>⚖️ <span id="weight-owner-name">林小勇</span>的行李重量站</span>
+          <span id="weight-updated-badge" class="wood-badge">尚未秤重</span>
+        </h2>
+
+        <div id="weight-supporter-notice" class="sdv-card" style="display:none; background:#eaf5fc; border-color:var(--sky-blue);"></div>
+
+        <div id="weight-editor-grid" class="weight-grid">
+          <!-- Checked Baggage -->
+          <div class="weight-card">
+            <div class="weight-card-head">
+              <h4>🧳 託運行李 (華航限重)</h4>
+              <span id="checked-readout" class="weight-readout">0.0 / 23 kg</span>
+            </div>
+            <div class="sdv-bar-wrap" style="height:16px;">
+              <div id="checked-bar" class="sdv-bar-fill" style="width:0%"></div>
+            </div>
+            <div id="checked-status-msg" style="font-size:14.5px; color:var(--ink-muted); margin-top:6px;">
+              ✨ 還有 23.0 kg 可以裝戰利品！
+            </div>
+            <div class="weight-controls">
+              <button class="sdv-btn sdv-btn-sm" onclick="adjustWeight('checked', -1)">-1</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="adjustWeight('checked', -0.5)">-0.5</button>
+              <input type="number" step="0.1" min="0" max="60" id="checked-kg-input" class="sdv-input weight-num-input" value="0" onchange="saveWeightFromInputs()" />
+              <button class="sdv-btn sdv-btn-sm" onclick="adjustWeight('checked', 0.5)">+0.5</button>
+              <button class="sdv-btn sdv-btn-sm" onclick="adjustWeight('checked', 1)">+1</button>
+            </div>
+            <div style="margin-top:9px; font-size:14.5px; color:var(--ink-muted); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span>上限：</span>
+              <input type="number" step="1" min="1" max="50" id="checked-limit-input" class="sdv-input limit-mini-input" value="23" onchange="saveWeightFromInputs()" />
+              <span>kg</span>
+              <button class="sdv-btn sdv-btn-green sdv-btn-sm" style="margin-left:auto;" onclick="saveWeightFromInputs(true)">💾 更新重量</button>
+            </div>
+          </div>
+
+          <!-- Carry-on Baggage -->
+          <div class="weight-card">
+            <div class="weight-card-head">
+              <h4>🎒 隨身手提</h4>
+              <span id="carryon-readout" class="weight-readout">0.0 / 7 kg</span>
+            </div>
+            <div class="sdv-bar-wrap" style="height:16px;">
+              <div id="carryon-bar" class="sdv-bar-fill" style="width:0%"></div>
+            </div>
+            <div id="carryon-status-msg" style="font-size:14.5px; color:var(--ink-muted); margin-top:6px;">
+              🔋 行動電源務必放隨身！
+            </div>
+            <div class="weight-controls">
+              <button class="sdv-btn sdv-btn-sm" onclick="adjustWeight('carryOn', -0.5)">-0.5</button>
+              <input type="number" step="0.1" min="0" max="30" id="carryon-kg-input" class="sdv-input weight-num-input" value="0" onchange="saveWeightFromInputs()" />
+              <button class="sdv-btn sdv-btn-sm" onclick="adjustWeight('carryOn', 0.5)">+0.5</button>
+            </div>
+            <div style="margin-top:9px; font-size:14.5px; color:var(--ink-muted); display:flex; align-items:center; gap:6px;">
+              <span>上限：</span>
+              <input type="number" step="1" min="1" max="20" id="carryon-limit-input" class="sdv-input limit-mini-input" value="7" onchange="saveWeightFromInputs()" />
+              <span>kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Family Weight Overview (7 Osaka Travelers) -->
+        <details class="sdv-details sdv-subpanel" open>
+          <summary id="family-weight-summary">👨‍👩‍👧‍👦 大阪遠征團 7 人託運空間一覽</summary>
+          <div id="family-weight-grid" class="family-weight-grid"></div>
+        </details>
+      </div>
+
+      <!-- Treasure Chest / Loot Box -->
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span>🧰 <span id="loot-owner-name">林小勇</span>的<span id="loot-box-label">戰利品寶箱</span></span>
+          <span id="loot-count-badge" class="wood-badge">0 件</span>
+        </h2>
+
+        <div class="loot-stats-row">
+          <div class="loot-stat-box">
+            <div class="k">📝 預計要買</div>
+            <div class="v" id="stat-planned">0 件</div>
+            <div class="subv" id="stat-planned-jpy">¥0</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">🏆 已買戰利品</div>
+            <div class="v" id="stat-bought" style="color:var(--leaf-dark);">0 件</div>
+            <div class="subv" id="stat-bought-wt">估重 0kg</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">💰 已買總花費</div>
+            <div class="v" id="stat-spent-jpy" style="color:var(--gold-deep);">¥0</div>
+            <div class="subv" id="stat-spent-twd">約 NT$0</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">🏷️ 退稅勿拆</div>
+            <div class="v" id="stat-taxfree" style="color:var(--crimson);">0 件</div>
+            <div class="subv">機場先刷KIOSK</div>
+          </div>
+        </div>
+
+        <div class="loot-form" id="loot-form-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+            <strong id="loot-form-title" style="color:var(--ink-title); font-size:17px;">✨ 登記新寶物（預計要買／已買皆可）</strong>
+            <button id="cancel-edit-btn" class="sdv-btn sdv-btn-sm" style="display:none;" onclick="cancelEditLoot()">取消編輯</button>
+          </div>
+
+          <div class="status-toggle-group">
+            <button type="button" id="btn-status-planned" class="status-choice-btn active-planned" onclick="setFormLootStatus('planned')">📝 預計要買</button>
+            <button type="button" id="btn-status-bought" class="status-choice-btn" onclick="setFormLootStatus('bought')">✅ 已買入手</button>
+          </div>
+
+          <div>
+            <label class="field-label" for="loot-name-input">🎁 物品名稱 *</label>
+            <input type="text" id="loot-name-input" class="sdv-input" placeholder="例：吉伊卡哇吊飾、合利他命、薯條三兄弟..." />
+          </div>
+
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="loot-shop-input">📍 地點 / 備註</label>
+              <input type="text" id="loot-shop-input" class="sdv-input" placeholder="例：大丸梅田、唐吉訶德" />
+            </div>
+            <div>
+              <label class="field-label" for="loot-price-input">💴 金額（日圓 ¥）</label>
+              <input type="number" min="0" step="100" id="loot-price-input" class="sdv-input" placeholder="選填，如 3500" />
+            </div>
+          </div>
+
+          <div class="form-2col">
+            <div>
+              <label class="field-label" for="loot-qty-input">🔢 數量</label>
+              <input type="number" min="1" max="99" id="loot-qty-input" class="sdv-input" value="1" />
+            </div>
+            <div>
+              <label class="field-label" for="loot-weight-input">⚖️ 預估重量（kg）</label>
+              <input type="number" min="0" step="0.1" max="30" id="loot-weight-input" class="sdv-input" placeholder="選填，如 0.5" />
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:9px; margin-top:11px; cursor:pointer; font-size:15.5px; font-weight:bold; color:var(--crimson-dark);">
+            <input type="checkbox" id="loot-taxfree-input" class="sdv-checkbox" />
+            <span>🏷️ 這是退稅品（出境前不可拆封，機場先刷 KIOSK）</span>
+          </label>
+
+          <button id="loot-submit-btn" class="sdv-btn sdv-btn-gold" style="width:100%; margin-top:11px; padding:10px; font-size:17px;" onclick="submitLootForm()">🧰 放入寶箱</button>
+        </div>
+
+        <div class="filter-pills" id="loot-filter-pills"></div>
+        <div id="loot-list-container"></div>
+
+        <details class="sdv-details sdv-subpanel" style="margin-top:14px;" open>
+          <summary>👀 查看全家族寶箱＆代購清單（避免買重複／湊退稅）</summary>
+          <div id="family-loot-overview" style="margin-top:9px;"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 4: 7-DAY QUEST & ITEMS (每日冒險行程)
+         ======================================================================= -->
+    <section id="view-quest" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title">
+          <span id="quest-board-title">📅 每日冒險行程佈告欄</span>
+          <button class="sdv-btn sdv-btn-sm" onclick="switchTab('tavern')">🍺 回酒館</button>
+        </h2>
+        <div id="day-scroller" class="day-scroller"></div>
+        <div id="day-detail-container"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 5: PANIC / LOST BUTTON (迷路求救導航)
+         ======================================================================= -->
+    <section id="view-sos" class="view-section">
+      <div class="sdv-box danger-box">
+        <h2 class="section-title" style="color: var(--crimson-dark);">
+          <span>🆘 迷路求救＆返程傳送陣</span>
+        </h2>
+
+        <div class="gps-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; gap:6px;">
+            <strong style="color:var(--sky-dark); font-size:17px;">📍 我現在的 GPS 位置</strong>
+            <button class="sdv-btn sdv-btn-blue sdv-btn-sm" onclick="locateMe()">🔄 重新定位</button>
+          </div>
+          <div id="gps-output" style="font-size:16px; color:var(--ink-main); margin-bottom:10px;">
+            正在讀取手機衛星定位...
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="sdv-btn sdv-btn-gold" style="flex:1;" onclick="copySosMessage()">📋 複製位置貼給家人 (LINE)</button>
+            <a id="my-map-link" href="https://maps.google.com" target="_blank" class="sdv-btn" style="flex:1;">🗺️ 在地圖看我這</a>
+          </div>
+        </div>
+
+        <h3 style="margin:14px 0 9px 0; font-size:18px; color:var(--ink-title);">🧭 一鍵導航回關鍵據點（開啟 Google Maps）</h3>
+        <div class="nav-grid" id="sos-nav-grid"></div>
+
+        <div style="margin-top:16px;">
+          <h3 style="margin:0 0 8px 0; font-size:18px; color:var(--sky-dark);">📡 家族成員最後定位雷達</h3>
+          <div id="family-radar-list" style="font-size:15.5px; color:var(--ink-muted);">
+            尚未收到成員回傳定位（按下上方重新定位即會同步給家人）。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 6: GUIDE & TAX-FREE RULES (退稅＆航班)
+         ======================================================================= -->
+    <section id="view-guide" class="view-section">
+      <div class="sdv-box">
+        <h2 class="section-title"><span>📜 2026/11 日本退稅新制＆航班</span></h2>
+
+        <div id="guide-taxfree-banner" class="sdv-card" style="background:#fff4cc; border-color:#cc8318; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-size:16px;">🏷️ 你在寶箱登記了 <strong id="guide-taxfree-count">0 件</strong> 退稅商品</div>
+          <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="switchTab('loot')">🧰 查看退稅戰利品</button>
+        </div>
+
+        <div class="sdv-card" style="border-color: var(--crimson); background:#fff2ee;">
+          <strong style="color:var(--crimson-dark); font-size:17.5px;">⚠️ 日本機場退稅順序提醒（千萬別先託運！）</strong>
+          <ol style="margin:8px 0 0 0; padding-left:22px; font-size:16px;">
+            <li style="margin-bottom:6px;"><b>先推行李去刷 KIOSK 退稅機台</b>：抵達機場出境大廳後，先掃護照 / Visit Japan Web QR Code。</li>
+            <li style="margin-bottom:6px;"><b>綠燈免查驗／紅燈給海關看一眼</b>（退稅商品出境前不可拆封使用）。</li>
+            <li>通過後再去航空公司櫃檯託運行李，稅金將自動退回綁定信用卡。</li>
+          </ol>
+        </div>
+        <div class="sdv-card">
+          <strong style="color:var(--ink-title); font-size:17.5px;">✈️ 航班與訂位資訊</strong>
+          <ul id="guide-flight-list" style="margin:8px 0 0 0; padding-left:22px; font-size:16px;"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 7: CAPTAIN COMMAND CENTER (👑 隊長專屬全員總覽＆遺漏檢查)
+         ======================================================================= -->
+    <section id="view-captain" class="view-section">
+      <div class="sdv-box captain-box">
+        <h2 class="section-title">
+          <span>👑 隊長總覽指揮室（領隊專用）</span>
+          <button class="sdv-btn sdv-btn-gold sdv-btn-sm" onclick="copyCaptainReminder()">📋 複製遺漏提醒給 LINE</button>
+        </h2>
+        <div id="captain-dashboard-content"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Inventory Hotbar (6 Slots: 個人隊伍在最前，酒館在最後) -->
+  <nav class="bottom-nav">
+    <div class="hotbar-inner">
+      <button class="nav-tab active" data-tab="party" onclick="switchTab('party')">
+        <span class="slot-num">1</span>
+        <span class="icon">🧑‍🌾</span><span>隊伍</span>
+      </button>
+      <button class="nav-tab" data-tab="bag" onclick="switchTab('bag')">
+        <span class="slot-num">2</span>
+        <span class="icon">🎒</span><span>行李</span>
+      </button>
+      <button class="nav-tab" data-tab="loot" onclick="switchTab('loot')">
+        <span class="slot-num">3</span>
+        <span class="icon">🧰</span><span>寶箱</span>
+      </button>
+      <button class="nav-tab" data-tab="quest" onclick="switchTab('quest')">
+        <span class="slot-num">4</span>
+        <span class="icon">📅</span><span>行程</span>
+      </button>
+      <button class="nav-tab" data-tab="guide" onclick="switchTab('guide')">
+        <span class="slot-num">5</span>
+        <span class="icon">📜</span><span>退稅</span>
+      </button>
+      <button class="nav-tab" data-tab="tavern" onclick="switchTab('tavern')">
+        <span class="slot-num">6</span>
+        <span class="icon">🍺</span><span>酒館</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Three.js (UMD Build) & Tavern Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="trip-data.js"></script>
+  <script src="tavern.js"></script>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // 📦 從獨立資料檔 (trip-data.js) 載入所有旅程設定、成員與行程！
+    // =========================================================================
+    const CFG = window.TRIP_CONFIG || {};
+    const FIREBASE_CONFIG = CFG.firebaseConfig || {};
+    const JPY_TO_TWD = CFG.jpyToTwd || 0.215;
+    const CRITICAL_CHECK_IDS = CFG.criticalCheckIds || ["c1", "c2", "c3", "c5", "c6"];
+    const STORAGE_PREFIX = CFG.storagePrefix || "rpg_trip_demo_v1";
+    const DB_PREFIX = CFG.firebaseDbPrefix || "rpg_trip_demo_v1";
+    const MEMBERS = CFG.members || [];
+    const OSAKA_MEMBERS = MEMBERS.filter(m => m.inOsakaTrip);
+    const SUPPORTER_MEMBERS = MEMBERS.filter(m => !m.inOsakaTrip);
+    const DEFAULT_CHECKLIST = CFG.defaultChecklist || [];
+    const ITINERARY_DAYS = CFG.itineraryDays || [];
+
+    // =========================================================================
+    // 4. 狀態管理、即時上線狀態 (Presence) 與 Firebase 雙引擎同步
+    // =========================================================================
+    const DEFAULT_MEMBER_ID = (MEMBERS[0] && MEMBERS[0].id) || "hero1";
+    let currentMemberId = localStorage.getItem(STORAGE_PREFIX + "_member") || DEFAULT_MEMBER_ID;
+    if (!MEMBERS.some(m => m.id === currentMemberId)) currentMemberId = DEFAULT_MEMBER_ID;
+    let currentTab = "party";
+    let selectedDay = 1;
+    let lootFilter = "all";
+    let formLootStatus = "planned";
+    let editingLootId = null;
+    let db = null;
+    let isFirebaseConnected = false;
+
+    const sessionId = "s_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+    let activePresenceRef = null;
+    let onlineMembers = {};
+    let familyState = {};
+
+    function defaultLuggage() {
+      return {
+        checkedKg: 0,
+        checkedLimit: 23,
+        carryOnKg: 0,
+        carryOnLimit: 7,
+        updatedAt: ""
+      };
+    }
+
+    function normalizeArray(val, fallback) {
+      if (Array.isArray(val)) return val.filter(Boolean);
+      if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+      return fallback;
+    }
+
+    function normalizeLuggage(val) {
+      const def = defaultLuggage();
+      if (!val || typeof val !== "object") return def;
+      const ck = Number(val.checkedKg);
+      const cl = Number(val.checkedLimit);
+      const co = Number(val.carryOnKg);
+      const col = Number(val.carryOnLimit);
+      return {
+        checkedKg: Number.isFinite(ck) && ck >= 0 ? Math.round(ck * 10) / 10 : 0,
+        checkedLimit: Number.isFinite(cl) && cl > 0 ? Math.round(cl * 10) / 10 : 23,
+        carryOnKg: Number.isFinite(co) && co >= 0 ? Math.round(co * 10) / 10 : 0,
+        carryOnLimit: Number.isFinite(col) && col > 0 ? Math.round(col * 10) / 10 : 7,
+        updatedAt: typeof val.updatedAt === "string" ? val.updatedAt : ""
+      };
+    }
+
+    function normalizeMemberState(raw, member) {
+      const hasChecklist = raw && raw.checklist !== undefined;
+      const defaultList = member && member.inOsakaTrip ? JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)) : [];
+      return {
+        checklist: hasChecklist ? normalizeArray(raw.checklist, []) : defaultList,
+        lastLocation: (raw && raw.lastLocation) ? raw.lastLocation : null,
+        loot: raw && raw.loot ? normalizeArray(raw.loot, []) : [],
+        luggage: normalizeLuggage(raw && raw.luggage)
+      };
+    }
+
+    function initDefaultState() {
+      const saved = localStorage.getItem(STORAGE_PREFIX + "_state");
+      if (saved) {
+        try {
+          familyState = JSON.parse(saved);
+        } catch (e) {
+          familyState = {};
+        }
+      }
+      MEMBERS.forEach(m => {
+        familyState[m.id] = normalizeMemberState(familyState[m.id], m);
+      });
+      saveLocalState();
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_PREFIX + "_state", JSON.stringify(familyState));
+    }
+
+    function isMemberOnline(memberId) {
+      if (isFirebaseConnected) {
+        return !!onlineMembers[memberId] || memberId === currentMemberId;
+      }
+      return memberId === currentMemberId;
+    }
+    window.isMemberOnline = isMemberOnline;
+
+    function registerPresence(memberId) {
+      if (!db || !isFirebaseConnected) return;
+      if (activePresenceRef) {
+        activePresenceRef.remove().catch(() => {});
+        activePresenceRef = null;
+      }
+      const ref = db.ref(`osaka_trip_2027/presence/${memberId}/${sessionId}`);
+      activePresenceRef = ref;
+      ref.onDisconnect().remove();
+      ref.set({
+        online: true,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+    }
+
+    function syncTavernPosition(memberId, pos) {
+      if (db && isFirebaseConnected) {
+        db.ref(DB_PREFIX + "/tavern/" + memberId).set(pos);
+      }
+    }
+    window.syncTavernPosition = syncTavernPosition;
+
+    function initFirebase() {
+      const isPreviewLocal = new URLSearchParams(window.location.search).get("local") === "1";
+      const hasConfig = !isPreviewLocal && FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL;
+      const badge = document.getElementById("sync-badge");
+      const detail = document.getElementById("sync-status-detail");
+
+      if (!hasConfig || typeof firebase === "undefined") {
+        badge.className = "sync-pill sync-local";
+        badge.textContent = "● 本機模式";
+        detail.innerHTML = `
+          目前為<b>單機離線預覽模式</b>（行李勾選、寶箱戰利品與行李重量保存在本機，無網路也能用）。
+        `;
+        return;
+      }
+
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        db = firebase.database();
+        const tripRef = db.ref(DB_PREFIX + "/members");
+        const presenceRootRef = db.ref(DB_PREFIX + "/presence");
+        const tavernRef = db.ref(DB_PREFIX + "/tavern");
+
+        db.ref(".info/connected").on("value", snap => {
+          if (snap.val() === true) {
+            isFirebaseConnected = true;
+            badge.className = "sync-pill sync-online";
+            badge.textContent = "● 雲端同步";
+            detail.innerHTML = `✅ 已連線至家族雲端資料庫！${MEMBERS.length} 位成員的<b>酒館走動位置</b>、<b>上線狀態</b>、<b>行李勾選</b>、<b>寶箱戰利品</b>與<b>行李重量</b>皆即時跨裝置同步。`;
+            registerPresence(currentMemberId);
+          } else {
+            isFirebaseConnected = false;
+            badge.className = "sync-pill sync-local";
+            badge.textContent = "● 離線快取";
+          }
+          renderAll();
+        });
+
+        presenceRootRef.on("value", snap => {
+          const val = snap.val() || {};
+          const map = {};
+          MEMBERS.forEach(m => {
+            const sessions = val[m.id];
+            map[m.id] = !!(sessions && Object.keys(sessions).length > 0);
+          });
+          onlineMembers = map;
+          renderTavernStrip();
+          renderParty();
+          renderCaptainDashboard();
+          if (window.TavernEngine) window.TavernEngine.refreshTags();
+        });
+
+        tavernRef.on("value", snap => {
+          if (window.TavernEngine) {
+            window.TavernEngine.updateRemotePositions(snap.val() || {});
+          }
+        });
+
+        tripRef.on("value", snapshot => {
+          const remoteData = snapshot.val();
+          if (remoteData) {
+            MEMBERS.forEach(m => {
+              if (remoteData[m.id]) {
+                familyState[m.id] = normalizeMemberState(remoteData[m.id], m);
+              }
+            });
+            saveLocalState();
+            renderAll();
+          } else {
+            tripRef.set(familyState);
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    function syncMemberToCloud(memberId) {
+      saveLocalState();
+      if (db && isFirebaseConnected) {
+        db.ref(DB_PREFIX + "/members/" + memberId).set(familyState[memberId]);
+      }
+    }
+
+    // =========================================================================
+    // 5. 核心查詢、角色切換與酒館互動對話框
+    // =========================================================================
+    function getMember(id) {
+      return MEMBERS.find(m => m.id === id) || MEMBERS[0];
+    }
+
+    function selectMember(id) {
+      currentMemberId = id;
+      localStorage.setItem(STORAGE_PREFIX + "_member", id);
+      cancelEditLoot();
+      registerPresence(id);
+      if (window.TavernEngine) window.TavernEngine.setCurrentMember(id);
+
+      // 若離開隊長頁且新成員不是隊長，自動切回隊伍頁
+      if (currentTab === "captain" && !getMember(id).isCaptain) {
+        switchTab("party");
+      }
+      renderAll();
+      showToast(`🧑‍🌾 已切換冒險者為「${getMember(id).name}」`);
+    }
+
+    function openTavernDialog(title, bodyHtml, actionsHtml) {
+      document.getElementById("tavern-modal-title").innerHTML = title;
+      document.getElementById("tavern-modal-body").innerHTML = bodyHtml;
+      document.getElementById("tavern-modal-actions").innerHTML = actionsHtml;
+      document.getElementById("tavern-modal").classList.add("open");
+    }
+
+    function closeTavernDialog() {
+      document.getElementById("tavern-modal").classList.remove("open");
+    }
+
+    window.openOsakaPortalDialog = function () {
+      const m = getMember(currentMemberId);
+      const roleNote = m.inOsakaTrip
+        ? `你目前是大阪遠征團成員（<b>${m.name}</b>），可以立即查看每日行程、整理行李與紀錄戰利品！`
+        : `你目前是台灣應援團（<b>${m.name}</b>），歡迎隨時進來關心大家的大阪行程、即時定位與戰利品喔！`;
+      openTavernDialog(
+        "<span>🏯 傳送門：2027 大阪關西遠征</span>",
+        `<div class="sdv-card" style="margin-bottom:8px;">
+          <b>📅 冒險日期：</b>${CFG.tripSubtitle || "示範日期"}<br/>
+          <b>👥 遠征成員：</b>${OSAKA_MEMBERS.length} 位遠征團員 ＋ ${SUPPORTER_MEMBERS.length} 位台灣應援團<br/>
+          <div style="margin-top:6px; color:var(--ink-muted);">${roleNote}</div>
+        </div>`,
+        `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); switchTab('quest')">📅 進入每日行程</button>
+         <button class="sdv-btn sdv-btn-green" onclick="closeTavernDialog(); switchTab('party')">🧑‍🌾 查看全員隊伍</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">留在酒館</button>`
+      );
+    };
+
+    window.openFuturePortalDialog = function () {
+      openTavernDialog(
+        "<span>🧭 未來冒險傳送陣</span>",
+        `<div class="sdv-card" style="background:#edf7ff; border-color:var(--sky-blue);">
+          <b>✨ 下一站要去哪裡冒險呢？</b><br/><br/>
+          這座交誼廳傳送陣專門預留給未來的家族旅程！之後無論是：<br/>
+          • 🗼 <b>東京近郊／迪士尼冒險</b><br/>
+          • ❄️ <b>北海道滑雪美食遠征</b><br/>
+          • 🌺 <b>沖繩／九州自駕行</b><br/><br/>
+          都可以直接掛載在這座酒館裡，讓 ${MEMBERS.length} 位家族角色從同一個酒館出發去不同場景！
+        </div>`,
+        `<button class="sdv-btn sdv-btn-blue" onclick="closeTavernDialog()">期待下一趟冒險！</button>`
+      );
+    };
+
+    window.openGuildBoardDialog = function () {
+      const m = getMember(currentMemberId);
+      const tripStart = new Date(CFG.tripStartDate || "2027-01-21T00:00:00+08:00");
+      const daysLeft = Math.ceil((tripStart - new Date()) / (1000 * 60 * 60 * 24));
+      const onlineCount = MEMBERS.filter(x => isMemberOnline(x.id)).length;
+      const capBtn = m.isCaptain
+        ? `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); switchTab('captain')">👑 進入隊長總覽</button>`
+        : "";
+      openTavernDialog(
+        "<span>📜 公會情報佈告欄</span>",
+        `<div class="sdv-card">
+          <div>⏰ 距離 <b>2027/1/21 關西出發</b> 還有 <b style="color:var(--crimson); font-size:20px;">${daysLeft > 0 ? daysLeft : 0}</b> 天！</div>
+          <div style="margin-top:6px;">🟢 目前酒館／系統在線人數：<b>${onlineCount} / ${MEMBERS.length} 人</b></div>
+          <div style="margin-top:6px;">🚨 提醒：1/27 關西機場請先推行李刷 <b>KIOSK 退稅機台</b>再託運！</div>
+        </div>`,
+        `${capBtn}
+         <button class="sdv-btn sdv-btn-green" onclick="closeTavernDialog(); switchTab('guide')">📜 看退稅＆航班</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">關閉</button>`
+      );
+    };
+
+    window.openTavernBarDialog = function () {
+      const m = getMember(currentMemberId);
+      openTavernDialog(
+        "<span>🍻 家族酒館吧檯</span>",
+        `<div class="sdv-card">
+          「歡迎回來，<b>${m.name}</b>（${m.role}）！先喝杯熱可可暖暖身子吧 ☕<br/><br/>
+          右上方發著金光的紅鳥居就是 <b>2027 大阪冒險傳送門</b>，右側藍光則是預留給未來日本新場景的傳送陣喔！」
+        </div>`,
+        `<button class="sdv-btn sdv-btn-gold" onclick="closeTavernDialog(); TavernEngine.walkToPortal('portal-osaka')">🚶 帶我去大阪傳送門</button>
+         <button class="sdv-btn" onclick="closeTavernDialog()">謝謝老闆</button>`
+      );
+    };
+
+    // =========================================================================
+    // 6. UI 渲染函式
+    // =========================================================================
+    function renderHud() {
+      const m = getMember(currentMemberId);
+      const st = familyState[m.id];
+      const hudImg = document.getElementById("hud-avatar");
+      if (hudImg.getAttribute("src") !== m.sprite) {
+        hudImg.src = m.sprite;
+      }
+      hudImg.alt = m.name;
+
+      document.getElementById("hud-name").textContent = m.name;
+      if (m.inOsakaTrip) {
+        const list = st.checklist || [];
+        const doneCount = list.filter(i => i.done).length;
+        const ck = st.luggage.checkedKg;
+        const cl = st.luggage.checkedLimit;
+        document.getElementById("hud-subtitle").textContent = `${m.role} ｜ 行李 ${doneCount}/${list.length} ｜ 託運 ${ck}/${cl}kg`;
+      } else {
+        document.getElementById("hud-subtitle").textContent = `${m.role} ｜ 🏠 台灣本營應援團`;
+      }
+
+      // 隊長專屬按鈕（僅隊長顯示）
+      const capBtn = document.getElementById("captain-hud-btn");
+      capBtn.classList.toggle("visible", !!m.isCaptain);
+    }
+
+    function renderTavernStrip() {
+      const onlineTotal = MEMBERS.filter(m => isMemberOnline(m.id)).length;
+      const badge = document.getElementById("tavern-online-badge");
+      if (badge) badge.textContent = `🟢 ${onlineTotal} / ${MEMBERS.length} 人在線`;
+    }
+
+    function renderParty() {
+      const roster = document.getElementById("sprite-roster");
+      roster.innerHTML = "";
+
+      let onlineTotal = 0;
+
+      MEMBERS.forEach(m => {
+        const isSelected = m.id === currentMemberId;
+        const online = isMemberOnline(m.id);
+        if (online) onlineTotal++;
+
+        const tile = document.createElement("div");
+        tile.className = "sprite-tile"
+          + (isSelected ? " selected" : "")
+          + (online ? " is-online" : "")
+          + (!m.inOsakaTrip ? " supporter-tile" : "");
+        tile.onclick = () => selectMember(m.id);
+
+        tile.innerHTML = `
+          ${isSelected ? '<span class="selected-arrow">▼</span>' : ''}
+          ${m.isCaptain ? '<span class="captain-corner">👑</span>' : ''}
+          ${!m.inOsakaTrip ? '<span class="supporter-corner">應援</span>' : ''}
+          <div class="sprite-stage">
+            <div class="sprite-shadow"></div>
+            <img class="sprite-walker" src="${m.sprite}" alt="${m.name}" />
+          </div>
+          <div class="sprite-name">${m.name}</div>
+          <div class="presence-pill ${online ? 'online' : 'offline'}">
+            <span class="presence-dot"></span>
+            <span>${online ? '上線中' : '離線'}</span>
+          </div>
+        `;
+        roster.appendChild(tile);
+      });
+
+      document.getElementById("online-count-badge").textContent = `🟢 ${onlineTotal} / ${MEMBERS.length} 人上線`;
+
+      // 下方渲染：選中成員的完整個人資料與立繪
+      const activeM = getMember(currentMemberId);
+      const activeSt = familyState[activeM.id];
+      const activeOnline = isMemberOnline(activeM.id);
+      const panel = document.getElementById("member-profile-panel");
+
+      const loot = activeSt.loot || [];
+      const boughtItems = loot.filter(i => i.status === "bought");
+      const plannedItems = loot.filter(i => i.status !== "bought");
+      const taxFreeCount = loot.filter(i => i.taxFree).length;
+      const spentJpy = boughtItems.reduce((s, i) => s + ((Number(i.priceJpy) || 0) * (Number(i.qty) || 1)), 0);
+
+      if (!activeM.inOsakaTrip) {
+        // 台灣本營應援團專屬個人檔案
+        panel.innerHTML = `
+          <div class="profile-pop">
+            <div class="dialogue-hero">
+              <div class="dialogue-portrait-col">
+                <div class="sdv-portrait-box">
+                  <img src="${activeM.avatar}" alt="${activeM.name}" />
+                </div>
+                <div class="name-plaque">${activeM.name}</div>
+              </div>
+
+              <div class="dialogue-content">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="role-tag" style="background:#2f6c96;">🏠 ${activeM.role}</span>
+                  <span class="wood-badge supporter">台灣本營應援團</span>
+                  <span class="presence-pill ${activeOnline ? 'online' : 'offline'}" style="margin-top:0; font-size:13.5px; padding:2px 9px;">
+                    <span class="presence-dot"></span>
+                    <span>${activeOnline ? '目前上線中' : '目前離線'}</span>
+                  </span>
+                </div>
+
+                <div class="dialogue-speech">${activeM.quote}</div>
+
+                <div class="sdv-subpanel" style="font-size:15px; background:#e7f3fc; border-color:var(--sky-blue);">
+                  ℹ️ <b>身分說明：</b>本次未參與大阪行程，但可以在酒館一起逛街，並隨時瀏覽大阪團 7 人的每日行程、行李狀況、戰利品與即時定位！
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-detail-grid">
+              <div class="profile-stat-card" onclick="switchTab('quest')">
+                <div class="st-head"><span>📅 大阪 7 日行程</span><span>即時查閱</span></div>
+                <div class="st-val">1/21 ～ 1/27</div>
+                <div class="st-sub">查看大家每天去哪玩 ➔</div>
+              </div>
+
+              <div class="profile-stat-card" onclick="switchTab('loot')">
+                <div class="st-head"><span>💌 託買許願清單</span><span>寶箱</span></div>
+                <div class="st-val">${loot.length} 項許願</div>
+                <div class="st-sub">可新增想託買的伴手禮 ➔</div>
+              </div>
+
+              <div class="profile-stat-card" onclick="switchTab('sos')">
+                <div class="st-head"><span>📡 遠征隊定位雷達</span><span>即時追蹤</span></div>
+                <div class="st-val">查看大家在哪</div>
+                <div class="st-sub">開啟家族 GPS 雷達 ➔</div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 大阪遠征團（7 位成員）完整個人檔案
+      const checklist = activeSt.checklist || [];
+      const doneCount = checklist.filter(i => i.done).length;
+      const packPct = checklist.length ? Math.round((doneCount / checklist.length) * 100) : 0;
+
+      const lug = activeSt.luggage;
+      const ckPct = Math.min(100, Math.round((lug.checkedKg / lug.checkedLimit) * 100));
+      const ckRem = Math.round((lug.checkedLimit - lug.checkedKg) * 10) / 10;
+      const ckBarCls = lug.checkedKg > lug.checkedLimit ? "over" : (ckPct >= 80 ? "warn" : "");
+
+      const loc = activeSt.lastLocation;
+      const locHtml = (loc && loc.lat && loc.lng)
+        ? `
+          <div class="sdv-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:0; background:#edf7fc; border-color:var(--sky-blue);">
+            <div>
+              <strong style="color:var(--sky-dark);">📍 最後定位回報</strong>
+              <div style="font-size:14.5px; color:var(--ink-main); margin-top:2px;">
+                更新於 ${loc.time}（${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}）
+              </div>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}" target="_blank" class="sdv-btn sdv-btn-blue sdv-btn-sm">🗺️ 在地圖查看</a>
+          </div>
+        `
+        : `
+          <div class="sdv-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:0;">
+            <div style="font-size:15px; color:var(--ink-muted);">📍 尚未回傳 GPS 定位（迷路或報平安時可點右側定位）</div>
+            <button class="sdv-btn sdv-btn-sm" onclick="switchTab('sos')">📡 前往定位</button>
+          </div>
+        `;
+
+      const captainBanner = activeM.isCaptain
+        ? `
+          <div class="sdv-card" style="background:linear-gradient(180deg, #fff5cc 0%, #fce39a 100%); border-color:#c7810c; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong style="color:#6e3c00; font-size:17px;">👑 隊長專屬權限已解鎖</strong>
+              <div style="font-size:14.5px; color:#5c3405;">一鍵檢查全團 7 人護照、VJW、行李重量與戰利品有沒有遺漏！</div>
+            </div>
+            <button class="sdv-btn sdv-btn-gold" onclick="switchTab('captain')">👑 開啟隊長總覽</button>
+          </div>
+        `
+        : "";
+
+      panel.innerHTML = `
+        <div class="profile-pop">
+          ${captainBanner}
+          <div class="dialogue-hero">
+            <div class="dialogue-portrait-col">
+              <div class="sdv-portrait-box">
+                <img src="${activeM.avatar}" alt="${activeM.name}" />
+              </div>
+              <div class="name-plaque">${activeM.name}</div>
+            </div>
+
+            <div class="dialogue-content">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="role-tag">⚔️ ${activeM.role}</span>
+                ${activeM.isCaptain ? '<span class="wood-badge captain">👑 遠征隊長</span>' : ''}
+                <span class="presence-pill ${activeOnline ? 'online' : 'offline'}" style="margin-top:0; font-size:13.5px; padding:2px 9px;">
+                  <span class="presence-dot"></span>
+                  <span>${activeOnline ? '目前上線中' : '目前離線'}</span>
+                </span>
+                <span style="font-size:13.5px; color:var(--ink-muted); font-weight:bold;">${activeM.en}</span>
+              </div>
+
+              <div class="dialogue-speech">${activeM.quote}</div>
+
+              <div class="sdv-subpanel" style="font-size:15px; line-height:1.6;">
+                <div>🛫 <b>去程：</b>${activeM.flightGo}</div>
+                <div>🛬 <b>回程：</b>${activeM.flightBack}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-detail-grid">
+            <div class="profile-stat-card" onclick="switchTab('bag')">
+              <div class="st-head"><span>🎒 行李打包進度</span><span>${packPct}%</span></div>
+              <div class="st-val">${doneCount} / ${checklist.length} 項</div>
+              <div class="sdv-bar-wrap"><div class="sdv-bar-fill" style="width:${packPct}%"></div></div>
+              <div class="st-sub">點擊開啟行李記事本 ➔</div>
+            </div>
+
+            <div class="profile-stat-card" onclick="switchTab('loot')">
+              <div class="st-head"><span>⚖️ 行李重量</span><span>上限 ${lug.checkedLimit}kg</span></div>
+              <div class="st-val" style="${lug.checkedKg > lug.checkedLimit ? 'color:var(--crimson);' : ''}">${lug.checkedKg.toFixed(1)} kg</div>
+              <div class="sdv-bar-wrap"><div class="sdv-bar-fill ${ckBarCls}" style="width:${ckPct}%"></div></div>
+              <div class="st-sub">${ckRem >= 0 ? `託運剩 ${ckRem.toFixed(1)}kg` : `🚨 超重 ${Math.abs(ckRem).toFixed(1)}kg`} ｜ 手提 ${lug.carryOnKg.toFixed(1)}kg</div>
+            </div>
+
+            <div class="profile-stat-card" onclick="switchTab('loot')">
+              <div class="st-head"><span>🧰 寶箱戰利品</span><span>退稅 ${taxFreeCount} 件</span></div>
+              <div class="st-val">已買 ${boughtItems.length} / 預計 ${plannedItems.length}</div>
+              <div class="st-sub" style="color:var(--gold-deep); font-weight:bold;">已花費 ¥${spentJpy.toLocaleString()} (約NT$${Math.round(spentJpy * JPY_TO_TWD).toLocaleString()})</div>
+            </div>
+          </div>
+
+          <div class="profile-route-box">
+            <h4>🗺️ ${activeM.name} 的專屬分組路線</h4>
+            <div class="profile-route-line"><b>Day 4（1/24）：</b>${activeM.day4Group}</div>
+            <div class="profile-route-line"><b>Day 6（1/26）：</b>${activeM.day6Group}</div>
+          </div>
+
+          ${locHtml}
+        </div>
+      `;
+    }
+
+    function renderChecklist() {
+      const m = getMember(currentMemberId);
+      const st = familyState[m.id];
+
+      document.getElementById("bag-owner-name").textContent = m.name;
+
+      const supNotice = document.getElementById("bag-supporter-notice");
+      const travSec = document.getElementById("bag-traveler-section");
+
+      if (!m.inOsakaTrip) {
+        document.getElementById("bag-progress-text").textContent = "🏠 台灣應援團";
+        travSec.style.display = "none";
+        supNotice.style.display = "block";
+
+        const overviewRows = OSAKA_MEMBERS.map(om => {
+          const l = familyState[om.id].checklist || [];
+          const d = l.filter(i => i.done).length;
+          const p = l.length ? Math.round((d / l.length) * 100) : 0;
+          return `
+            <div class="sdv-card" style="padding:10px; margin-bottom:8px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <img class="fw-mini-avatar" src="${om.avatar}" alt="${om.name}" />
+                  <strong>${om.name}</strong>
+                </div>
+                <span style="font-weight:bold; color:${p === 100 ? 'var(--leaf-dark)' : 'var(--ink-title)'};">${d} / ${l.length} (${p}%)</span>
+              </div>
+              <div class="sdv-bar-wrap" style="height:10px;"><div class="sdv-bar-fill" style="width:${p}%"></div></div>
+            </div>
+          `;
+        }).join("");
+
+        supNotice.innerHTML = `
+          <div class="sdv-card" style="background:#eaf5fc; border-color:var(--sky-blue);">
+            <strong>🏠 您目前為「台灣本營應援團」</strong>
+            <div style="font-size:15px; margin-top:4px; color:var(--ink-main);">本次無需準備大阪機票與行李，下方可以隨時查看遠征團 7 人的打包進度！</div>
+          </div>
+          ${overviewRows}
+        `;
+        return;
+      }
+
+      supNotice.style.display = "none";
+      travSec.style.display = "block";
+
+      const list = st.checklist;
+      const doneCount = list.filter(i => i.done).length;
+      const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+
+      document.getElementById("bag-progress-text").textContent = `${doneCount} / ${list.length} (${pct}%)`;
+      document.getElementById("bag-progress-bar").style.width = `${pct}%`;
+      document.getElementById("bag-weight-quick").textContent = `${st.luggage.checkedKg.toFixed(1)} / ${st.luggage.checkedLimit} kg`;
+
+      const container = document.getElementById("checklist-container");
+      container.innerHTML = "";
+
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "check-item" + (item.done ? " done" : "");
+        row.innerHTML = `
+          <label class="check-label">
+            <input type="checkbox" class="sdv-checkbox" ${item.done ? "checked" : ""} onchange="toggleTodo(${idx})" />
+            <span class="item-text">${escapeHtml(item.text)}</span>
+          </label>
+          <button class="icon-action-btn" onclick="deleteTodo(${idx})" title="刪除">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleTodo(idx) {
+      const list = familyState[currentMemberId].checklist;
+      list[idx].done = !list[idx].done;
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    function addTodoItem() {
+      const input = document.getElementById("new-item-input");
+      const val = input.value.trim();
+      if (!val) return;
+      familyState[currentMemberId].checklist.unshift({
+        id: "custom_" + Date.now(),
+        text: val,
+        done: false
+      });
+      input.value = "";
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast("🎒 已加入行李記事本！");
+    }
+
+    function deleteTodo(idx) {
+      familyState[currentMemberId].checklist.splice(idx, 1);
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. 寶箱戰利品 & 行李重量管理
+    // =========================================================================
+    function renderLuggageWeight() {
+      const m = getMember(currentMemberId);
+      const lug = familyState[m.id].luggage;
+
+      document.getElementById("weight-owner-name").textContent = m.inOsakaTrip ? m.name : "大阪遠征團";
+
+      const supNotice = document.getElementById("weight-supporter-notice");
+      const editorGrid = document.getElementById("weight-editor-grid");
+
+      if (!m.inOsakaTrip) {
+        document.getElementById("weight-updated-badge").textContent = "🏠 瀏覽模式";
+        editorGrid.style.display = "none";
+        supNotice.style.display = "block";
+        supNotice.style.background = "#eaf5fc";
+        supNotice.style.borderColor = "var(--sky-blue)";
+        supNotice.innerHTML = `<b>🏠 台灣應援團瀏覽中：</b>下方可即時查看遠征團 ${OSAKA_MEMBERS.length} 人各自的行李剩餘重量（想託買伴手禮的話，可以直接在下方寶箱登記「預計要買」喔！）。`;
+      } else {
+        supNotice.style.display = "none";
+        editorGrid.style.display = "grid";
+        document.getElementById("weight-updated-badge").textContent = lug.updatedAt ? `更新 ${lug.updatedAt}` : "尚未秤重";
+
+        const ckIn = document.getElementById("checked-kg-input");
+        const clIn = document.getElementById("checked-limit-input");
+        const coIn = document.getElementById("carryon-kg-input");
+        const colIn = document.getElementById("carryon-limit-input");
+
+        if (document.activeElement !== ckIn) ckIn.value = lug.checkedKg;
+        if (document.activeElement !== clIn) clIn.value = lug.checkedLimit;
+        if (document.activeElement !== coIn) coIn.value = lug.carryOnKg;
+        if (document.activeElement !== colIn) colIn.value = lug.carryOnLimit;
+
+        const ckPct = Math.min(100, Math.round((lug.checkedKg / lug.checkedLimit) * 100));
+        const ckRemain = Math.round((lug.checkedLimit - lug.checkedKg) * 10) / 10;
+        const ckBar = document.getElementById("checked-bar");
+        const ckReadout = document.getElementById("checked-readout");
+        const ckMsg = document.getElementById("checked-status-msg");
+
+        ckReadout.textContent = `${lug.checkedKg.toFixed(1)} / ${lug.checkedLimit} kg`;
+        ckBar.style.width = `${ckPct}%`;
+        ckBar.className = "sdv-bar-fill";
+        ckReadout.className = "weight-readout";
+
+        if (lug.checkedKg > lug.checkedLimit) {
+          ckBar.classList.add("over");
+          ckReadout.classList.add("over");
+          ckMsg.innerHTML = `<b style="color:var(--crimson);">🚨 超重 ${Math.abs(ckRemain).toFixed(1)} kg！快找家人分擔或移到手提！</b>`;
+        } else if (ckPct >= 80) {
+          ckBar.classList.add("warn");
+          ckReadout.classList.add("warn");
+          ckMsg.innerHTML = `<b style="color:var(--amber-warn);">⚠️ 快滿囉！還剩 ${ckRemain.toFixed(1)} kg 空間</b>`;
+        } else {
+          ckMsg.innerHTML = `✨ 還有 <b>${ckRemain.toFixed(1)} kg</b> 可以安心裝戰利品！`;
+        }
+
+        const coPct = Math.min(100, Math.round((lug.carryOnKg / lug.carryOnLimit) * 100));
+        const coRemain = Math.round((lug.carryOnLimit - lug.carryOnKg) * 10) / 10;
+        const coBar = document.getElementById("carryon-bar");
+        const coReadout = document.getElementById("carryon-readout");
+        const coMsg = document.getElementById("carryon-status-msg");
+
+        coReadout.textContent = `${lug.carryOnKg.toFixed(1)} / ${lug.carryOnLimit} kg`;
+        coBar.style.width = `${coPct}%`;
+        coBar.className = "sdv-bar-fill";
+        coReadout.className = "weight-readout";
+
+        if (lug.carryOnKg > lug.carryOnLimit) {
+          coBar.classList.add("over");
+          coReadout.classList.add("over");
+          coMsg.innerHTML = `<b style="color:var(--crimson);">🚨 手提超重 ${Math.abs(coRemain).toFixed(1)} kg！</b>`;
+        } else if (coPct >= 80) {
+          coBar.classList.add("warn");
+          coReadout.classList.add("warn");
+          coMsg.innerHTML = `⚠️ 隨身還剩 ${coRemain.toFixed(1)} kg`;
+        } else {
+          coMsg.innerHTML = `🔋 剩 ${coRemain.toFixed(1)} kg（行動電源放隨身！）`;
+        }
+      }
+
+      // 全家族託運總覽僅計算 7 位大阪遠征成員
+      let totalCk = 0;
+      let totalLim = 0;
+      const fwGrid = document.getElementById("family-weight-grid");
+      fwGrid.innerHTML = "";
+
+      OSAKA_MEMBERS.forEach(mem => {
+        const l = familyState[mem.id].luggage;
+        totalCk += l.checkedKg;
+        totalLim += l.checkedLimit;
+        const p = Math.min(100, Math.round((l.checkedKg / l.checkedLimit) * 100));
+        const rem = Math.round((l.checkedLimit - l.checkedKg) * 10) / 10;
+        const barCls = l.checkedKg > l.checkedLimit ? "over" : (p >= 80 ? "warn" : "");
+
+        const chip = document.createElement("div");
+        chip.className = "fw-chip" + (mem.id === currentMemberId ? " active" : "");
+        chip.onclick = () => selectMember(mem.id);
+        chip.innerHTML = `
+          <img class="fw-mini-avatar" src="${mem.avatar}" alt="${mem.name}" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:14px; font-weight:bold; color:var(--ink-title); display:flex; justify-content:space-between;">
+              <span>${mem.name}</span>
+              <span style="${l.checkedKg > l.checkedLimit ? 'color:var(--crimson);' : ''}">${l.checkedKg.toFixed(1)}kg</span>
+            </div>
+            <div class="sdv-bar-wrap" style="height:8px; margin-top:3px;">
+              <div class="sdv-bar-fill ${barCls}" style="width:${p}%"></div>
+            </div>
+            <div style="font-size:12.5px; color:var(--ink-muted); margin-top:2px;">
+              ${rem >= 0 ? `剩 ${rem.toFixed(1)}kg` : `超 ${Math.abs(rem).toFixed(1)}kg`}
+            </div>
+          </div>
+        `;
+        fwGrid.appendChild(chip);
+      });
+
+      const totalRem = Math.round((totalLim - totalCk) * 10) / 10;
+      document.getElementById("family-weight-summary").textContent =
+        `👨‍👩‍👧‍👦 大阪團 7 人託運總覽：共 ${totalCk.toFixed(1)} / ${totalLim} kg（剩餘 ${totalRem.toFixed(1)} kg）`;
+    }
+
+    function adjustWeight(type, delta) {
+      const lug = familyState[currentMemberId].luggage;
+      if (type === "checked") {
+        lug.checkedKg = Math.max(0, Math.round((lug.checkedKg + delta) * 10) / 10);
+      } else {
+        lug.carryOnKg = Math.max(0, Math.round((lug.carryOnKg + delta) * 10) / 10);
+      }
+      lug.updatedAt = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    function saveWeightFromInputs(showMsg = false) {
+      const lug = familyState[currentMemberId].luggage;
+      const ck = parseFloat(document.getElementById("checked-kg-input").value);
+      const cl = parseFloat(document.getElementById("checked-limit-input").value);
+      const co = parseFloat(document.getElementById("carryon-kg-input").value);
+      const col = parseFloat(document.getElementById("carryon-limit-input").value);
+
+      if (Number.isFinite(ck) && ck >= 0) lug.checkedKg = Math.round(ck * 10) / 10;
+      if (Number.isFinite(cl) && cl > 0) lug.checkedLimit = Math.round(cl * 10) / 10;
+      if (Number.isFinite(co) && co >= 0) lug.carryOnKg = Math.round(co * 10) / 10;
+      if (Number.isFinite(col) && col > 0) lug.carryOnLimit = Math.round(col * 10) / 10;
+
+      lug.updatedAt = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      if (showMsg) {
+        showToast(`⚖️ 已更新「${getMember(currentMemberId).name}」行李重量：託運 ${lug.checkedKg} kg`);
+      }
+    }
+
+    function setFormLootStatus(status) {
+      formLootStatus = status;
+      const pBtn = document.getElementById("btn-status-planned");
+      const bBtn = document.getElementById("btn-status-bought");
+      pBtn.className = "status-choice-btn" + (status === "planned" ? " active-planned" : "");
+      bBtn.className = "status-choice-btn" + (status === "bought" ? " active-bought" : "");
+    }
+
+    function submitLootForm() {
+      const nameEl = document.getElementById("loot-name-input");
+      const shopEl = document.getElementById("loot-shop-input");
+      const priceEl = document.getElementById("loot-price-input");
+      const qtyEl = document.getElementById("loot-qty-input");
+      const wtEl = document.getElementById("loot-weight-input");
+      const tfEl = document.getElementById("loot-taxfree-input");
+
+      const name = nameEl.value.trim();
+      if (!name) {
+        showToast("⚠️ 請輸入物品名稱！");
+        nameEl.focus();
+        return;
+      }
+
+      const priceVal = priceEl.value !== "" && Number.isFinite(Number(priceEl.value)) ? Math.max(0, Math.round(Number(priceEl.value))) : null;
+      const qtyVal = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      const wtVal = wtEl.value !== "" && Number.isFinite(Number(wtEl.value)) ? Math.max(0, Math.round(Number(wtEl.value) * 100) / 100) : null;
+
+      const list = familyState[currentMemberId].loot;
+
+      if (editingLootId) {
+        const idx = list.findIndex(item => item.id === editingLootId);
+        if (idx !== -1) {
+          list[idx] = {
+            ...list[idx],
+            name,
+            status: formLootStatus,
+            shop: shopEl.value.trim(),
+            priceJpy: priceVal,
+            qty: qtyVal,
+            weightKg: wtVal,
+            taxFree: !!tfEl.checked
+          };
+        }
+        showToast(`✨ 已更新寶箱項目「${name}」`);
+        cancelEditLoot();
+      } else {
+        list.unshift({
+          id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name,
+          status: formLootStatus,
+          shop: shopEl.value.trim(),
+          priceJpy: priceVal,
+          qty: qtyVal,
+          weightKg: wtVal,
+          taxFree: !!tfEl.checked,
+          createdAt: new Date().toLocaleDateString("zh-TW")
+        });
+        showToast(formLootStatus === "bought" ? `🎉 戰利品「${name}」已收入寶箱！` : `📝 已將「${name}」加入預計購買清單！`);
+        clearLootFormFields();
+      }
+
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+    }
+
+    function clearLootFormFields() {
+      document.getElementById("loot-name-input").value = "";
+      document.getElementById("loot-shop-input").value = "";
+      document.getElementById("loot-price-input").value = "";
+      document.getElementById("loot-qty-input").value = "1";
+      document.getElementById("loot-weight-input").value = "";
+      document.getElementById("loot-taxfree-input").checked = false;
+    }
+
+    function startEditLoot(lootId) {
+      const item = familyState[currentMemberId].loot.find(x => x.id === lootId);
+      if (!item) return;
+      editingLootId = lootId;
+      setFormLootStatus(item.status || "planned");
+      document.getElementById("loot-name-input").value = item.name || "";
+      document.getElementById("loot-shop-input").value = item.shop || "";
+      document.getElementById("loot-price-input").value = item.priceJpy !== null && item.priceJpy !== undefined ? item.priceJpy : "";
+      document.getElementById("loot-qty-input").value = item.qty || 1;
+      document.getElementById("loot-weight-input").value = item.weightKg !== null && item.weightKg !== undefined ? item.weightKg : "";
+      document.getElementById("loot-taxfree-input").checked = !!item.taxFree;
+
+      document.getElementById("loot-form-title").textContent = `✏️ 編輯寶物：${item.name}`;
+      document.getElementById("loot-submit-btn").textContent = "💾 儲存修改";
+      document.getElementById("cancel-edit-btn").style.display = "inline-flex";
+      document.getElementById("loot-form-box").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function cancelEditLoot() {
+      editingLootId = null;
+      clearLootFormFields();
+      setFormLootStatus("planned");
+      document.getElementById("loot-form-title").textContent = "✨ 登記新寶物（預計要買／已買皆可）";
+      document.getElementById("loot-submit-btn").textContent = "🧰 放入寶箱";
+      document.getElementById("cancel-edit-btn").style.display = "none";
+    }
+
+    function toggleLootStatus(lootId) {
+      const list = familyState[currentMemberId].loot;
+      const item = list.find(x => x.id === lootId);
+      if (!item) return;
+      item.status = item.status === "bought" ? "planned" : "bought";
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast(item.status === "bought" ? `🎉 獲得戰利品：${item.name}！` : `📝 已移回「預計要買」：${item.name}`);
+    }
+
+    function deleteLoot(lootId) {
+      const list = familyState[currentMemberId].loot;
+      const idx = list.findIndex(x => x.id === lootId);
+      if (idx === -1) return;
+      if (editingLootId === lootId) cancelEditLoot();
+      list.splice(idx, 1);
+      syncMemberToCloud(currentMemberId);
+      renderAll();
+      showToast("🗑️ 已從寶箱移除");
+    }
+
+    function setLootFilter(f) {
+      lootFilter = f;
+      renderLoot();
+    }
+
+    function renderLoot() {
+      const m = getMember(currentMemberId);
+      const list = familyState[m.id].loot || [];
+
+      document.getElementById("loot-owner-name").textContent = m.name;
+      document.getElementById("loot-box-label").textContent = m.inOsakaTrip ? "戰利品寶箱" : "託買許願寶箱";
+      document.getElementById("loot-count-badge").textContent = `${list.length} 件`;
+
+      const plannedItems = list.filter(i => i.status !== "bought");
+      const boughtItems = list.filter(i => i.status === "bought");
+      const taxFreeItems = list.filter(i => i.taxFree);
+
+      const plannedJpy = plannedItems.reduce((sum, i) => sum + ((Number(i.priceJpy) || 0) * (Number(i.qty) || 1)), 0);
+      const boughtJpy = boughtItems.reduce((sum, i) => sum + ((Number(i.priceJpy) || 0) * (Number(i.qty) || 1)), 0);
+      const boughtWt = boughtItems.reduce((sum, i) => sum + ((Number(i.weightKg) || 0) * (Number(i.qty) || 1)), 0);
+
+      document.getElementById("stat-planned").textContent = `${plannedItems.length} 件`;
+      document.getElementById("stat-planned-jpy").textContent = plannedJpy > 0 ? `預算 ¥${plannedJpy.toLocaleString()}` : "未填金額";
+      document.getElementById("stat-bought").textContent = `${boughtItems.length} 件`;
+      document.getElementById("stat-bought-wt").textContent = `估重 ${boughtWt.toFixed(1)}kg`;
+      document.getElementById("stat-spent-jpy").textContent = `¥${boughtJpy.toLocaleString()}`;
+      document.getElementById("stat-spent-twd").textContent = `約 NT$${Math.round(boughtJpy * JPY_TO_TWD).toLocaleString()}`;
+      document.getElementById("stat-taxfree").textContent = `${taxFreeItems.length} 件`;
+
+      document.getElementById("guide-taxfree-count").textContent = `${taxFreeItems.length} 件`;
+
+      const filters = [
+        { key: "all", label: `全部 (${list.length})` },
+        { key: "planned", label: `📝 預計要買 (${plannedItems.length})` },
+        { key: "bought", label: `🏆 已買戰利品 (${boughtItems.length})` },
+        { key: "taxfree", label: `🏷️ 退稅品 (${taxFreeItems.length})` }
+      ];
+      document.getElementById("loot-filter-pills").innerHTML = filters.map(f =>
+        `<button class="filter-pill ${lootFilter === f.key ? 'active' : ''}" onclick="setLootFilter('${f.key}')">${f.label}</button>`
+      ).join("");
+
+      const filtered = list.filter(i => {
+        if (lootFilter === "planned") return i.status !== "bought";
+        if (lootFilter === "bought") return i.status === "bought";
+        if (lootFilter === "taxfree") return !!i.taxFree;
+        return true;
+      });
+
+      const container = document.getElementById("loot-list-container");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="sdv-card" style="text-align:center; padding:18px; color:var(--ink-muted);">
+            <div style="font-size:28px; margin-bottom:4px;">🧰</div>
+            <div style="font-size:17px; font-weight:bold;">寶箱目前空空的！</div>
+            <div style="font-size:15px; margin-top:4px;">${m.inOsakaTrip ? '可以在上方先填「📝 預計要買」清單，買到後一鍵切換成「✅ 已買戰利品」喔！' : '可以在上方許願想請大阪團幫忙代購的伴手禮喔！'}</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered.map(item => {
+          const isBought = item.status === "bought";
+          const qty = Number(item.qty) || 1;
+          const totalJpy = item.priceJpy !== null && item.priceJpy !== undefined && item.priceJpy !== "" ? Number(item.priceJpy) * qty : null;
+          const totalWt = item.weightKg !== null && item.weightKg !== undefined && item.weightKg !== "" ? Math.round(Number(item.weightKg) * qty * 100) / 100 : null;
+
+          return `
+            <div class="loot-item ${isBought ? 'bought' : 'planned'}">
+              <div class="loot-item-top">
+                <div class="loot-title">
+                  ${isBought ? '🏆' : '📝'} ${escapeHtml(item.name)}
+                  ${qty > 1 ? `<span class="wood-badge" style="margin-left:4px;">×${qty}</span>` : ''}
+                </div>
+                <span class="mini-tag" style="${isBought ? 'background:#c8f0a4; border-color:#3a7a1d; color:#1d4a0b;' : 'background:#ffe8b3; border-color:#c47f16; color:#6b3c00;'}">
+                  ${isBought ? '✅ 已買' : '⏳ 預計'}
+                </span>
+              </div>
+              <div class="loot-meta-tags">
+                ${item.shop ? `<span class="mini-tag shop">📍 ${escapeHtml(item.shop)}</span>` : ''}
+                ${totalJpy !== null ? `<span class="mini-tag price">💴 ¥${totalJpy.toLocaleString()} (約NT$${Math.round(totalJpy * JPY_TO_TWD).toLocaleString()})</span>` : ''}
+                ${totalWt !== null ? `<span class="mini-tag weight">⚖️ ~${totalWt} kg</span>` : ''}
+                ${item.taxFree ? `<span class="mini-tag taxfree">🏷️ 退稅勿拆封</span>` : ''}
+              </div>
+              <div class="loot-actions">
+                <button class="sdv-btn sdv-btn-sm ${isBought ? '' : 'sdv-btn-green'}" onclick="toggleLootStatus('${item.id}')">
+                  ${isBought ? '↩️ 改回預計' : '✅ 標記已買入手！'}
+                </button>
+                <div style="display:flex; gap:6px;">
+                  <button class="icon-action-btn" onclick="startEditLoot('${item.id}')">✏️ 編輯</button>
+                  <button class="icon-action-btn" onclick="deleteLoot('${item.id}')">✕ 刪除</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const famEl = document.getElementById("family-loot-overview");
+      const famBlocks = MEMBERS.map(mem => {
+        const items = familyState[mem.id].loot || [];
+        if (items.length === 0) return "";
+        const bought = items.filter(i => i.status === "bought");
+        const planned = items.filter(i => i.status !== "bought");
+        return `
+          <div class="sdv-card" style="padding:10px; margin-bottom:8px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <img class="fw-mini-avatar" src="${mem.avatar}" alt="${mem.name}" />
+                <strong style="color:var(--ink-title); font-size:16.5px;">${mem.name}</strong>
+                ${!mem.inOsakaTrip ? '<span class="wood-badge supporter" style="font-size:11.5px;">🏠 託買</span>' : ''}
+              </div>
+              <span style="font-size:14px; color:var(--ink-muted); font-weight:bold;">已買 ${bought.length} ／ 預計 ${planned.length}</span>
+            </div>
+            <div>
+              ${items.map(it => `<span class="mini-tag" style="display:inline-block; margin:2px 4px 3px 0; ${it.status === 'bought' ? 'background:#dff5c9; border-color:#4e9e2d;' : ''}">${it.status === 'bought' ? '✅' : '📝'} ${escapeHtml(it.name)}${(it.qty || 1) > 1 ? '×' + it.qty : ''}</span>`).join("")}
+            </div>
+          </div>
+        `;
+      }).filter(Boolean);
+
+      famEl.innerHTML = famBlocks.length > 0
+        ? famBlocks.join("")
+        : `<div style="font-size:15px; color:var(--ink-muted); padding:6px;">全家族目前還沒有登記任何寶箱戰利品喔！</div>`;
+    }
+
+    // =========================================================================
+    // 8. 👑 隊長總覽頁（隊長專用：自動掃描遺漏項目與全員狀態）
+    // =========================================================================
+    function buildCaptainReportData() {
+      let totalTasks = 0, totalDone = 0;
+      let totalCheckedKg = 0, totalCheckedLimit = 0;
+      let totalSpentJpy = 0, totalTaxFree = 0;
+      const alerts = [];
+      const memberReports = [];
+
+      OSAKA_MEMBERS.forEach(m => {
+        const st = familyState[m.id];
+        const list = st.checklist || [];
+        const done = list.filter(i => i.done).length;
+        const missingItems = list.filter(i => !i.done);
+        const missingCritical = missingItems.filter(i => CRITICAL_CHECK_IDS.includes(i.id));
+
+        totalTasks += list.length;
+        totalDone += done;
+
+        const lug = st.luggage;
+        totalCheckedKg += lug.checkedKg;
+        totalCheckedLimit += lug.checkedLimit;
+
+        const loot = st.loot || [];
+        const bought = loot.filter(i => i.status === "bought");
+        const planned = loot.filter(i => i.status !== "bought");
+        const taxFree = loot.filter(i => i.taxFree);
+        const spentJpy = bought.reduce((s, i) => s + ((Number(i.priceJpy) || 0) * (Number(i.qty) || 1)), 0);
+
+        totalSpentJpy += spentJpy;
+        totalTaxFree += taxFree.length;
+
+        const issues = [];
+        if (missingCritical.length > 0) {
+          issues.push(`關鍵必帶未勾：${missingCritical.map(i => i.text.split("（")[0]).join("、")}`);
+        }
+        if (lug.checkedKg > lug.checkedLimit) {
+          issues.push(`託運行李超重 ${(lug.checkedKg - lug.checkedLimit).toFixed(1)} kg`);
+        }
+        if (lug.carryOnKg > lug.carryOnLimit) {
+          issues.push(`手提行李超重 ${(lug.carryOnKg - lug.carryOnLimit).toFixed(1)} kg`);
+        }
+
+        if (issues.length > 0) {
+          alerts.push({ member: m, issues });
+        }
+
+        memberReports.push({
+          member: m,
+          done,
+          total: list.length,
+          pct: list.length ? Math.round((done / list.length) * 100) : 100,
+          missingItems,
+          missingCritical,
+          lug,
+          boughtCount: bought.length,
+          plannedCount: planned.length,
+          taxFreeCount: taxFree.length,
+          spentJpy,
+          loc: st.lastLocation,
+          issues
+        });
+      });
+
+      const supporterWishes = SUPPORTER_MEMBERS.map(sm => ({
+        member: sm,
+        items: (familyState[sm.id].loot || []).filter(i => i.status !== "bought")
+      })).filter(x => x.items.length > 0);
+
+      return {
+        overallPackPct: totalTasks ? Math.round((totalDone / totalTasks) * 100) : 0,
+        totalDone,
+        totalTasks,
+        totalCheckedKg: Math.round(totalCheckedKg * 10) / 10,
+        totalCheckedLimit: Math.round(totalCheckedLimit * 10) / 10,
+        totalSpentJpy,
+        totalTaxFree,
+        alerts,
+        memberReports,
+        supporterWishes
+      };
+    }
+
+    function renderCaptainDashboard() {
+      const container = document.getElementById("captain-dashboard-content");
+      if (!container) return;
+
+      const cur = getMember(currentMemberId);
+      if (!cur.isCaptain) {
+        const cap = MEMBERS.find(x => x.isCaptain) || MEMBERS[0];
+        container.innerHTML = `
+          <div class="sdv-card" style="text-align:center; padding:22px;">
+            <div style="font-size:32px;">🔒</div>
+            <strong style="font-size:18px; color:var(--ink-title);">此頁面為隊長（${cap.name}）專用</strong>
+            <div style="margin-top:6px; color:var(--ink-muted);">請先切換回隊長角色即可檢視全團遺漏檢查總覽。</div>
+            <button class="sdv-btn sdv-btn-gold" style="margin-top:12px;" onclick="selectMember('${cap.id}')">👑 切換為${cap.name}</button>
+          </div>
+        `;
+        return;
+      }
+
+      const r = buildCaptainReportData();
+
+      // 1. 遺漏警示區
+      let alertsHtml = "";
+      if (r.alerts.length === 0) {
+        alertsHtml = `
+          <div class="alert-card ok">
+            <strong style="color:var(--leaf-dark); font-size:17px;">✅ 太棒了！全團 7 人關鍵必帶品皆已勾選，且目前無行李超重！</strong>
+          </div>
+        `;
+      } else {
+        alertsHtml = `
+          <div class="alert-card">
+            <strong style="color:var(--crimson-dark); font-size:17.5px;">🚨 遺漏與風險提醒（共 ${r.alerts.length} 位團員需注意）</strong>
+            <div style="margin-top:7px;">
+              ${r.alerts.map(a => `
+                <div style="margin-bottom:6px; font-size:15px;">
+                  <b>${a.member.name}：</b>${a.issues.join(" ｜ ")}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // 留守應援團託買提醒
+      let wishesHtml = "";
+      if (r.supporterWishes.length > 0) {
+        wishesHtml = `
+          <div class="sdv-card" style="background:#edf7ff; border-color:var(--sky-blue);">
+            <strong style="color:var(--sky-dark);">💌 台灣應援團託買許願提醒</strong>
+            ${r.supporterWishes.map(w => `
+              <div style="font-size:15px; margin-top:4px;">
+                <b>${w.member.name}：</b>${w.items.map(it => `${escapeHtml(it.name)}${(it.qty || 1) > 1 ? '×' + it.qty : ''}`).join("、")}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      // 2. 全團總計 4 格卡片
+      const summaryHtml = `
+        <div class="loot-stats-row">
+          <div class="loot-stat-box">
+            <div class="k">🎒 全團打包率</div>
+            <div class="v">${r.overallPackPct}%</div>
+            <div class="subv">${r.totalDone} / ${r.totalTasks} 項</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">⚖️ 總託運重量</div>
+            <div class="v">${r.totalCheckedKg}kg</div>
+            <div class="subv">上限 ${r.totalCheckedLimit}kg</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">💰 全團已買花費</div>
+            <div class="v" style="color:var(--gold-deep);">¥${r.totalSpentJpy.toLocaleString()}</div>
+            <div class="subv">約 NT$${Math.round(r.totalSpentJpy * JPY_TO_TWD).toLocaleString()}</div>
+          </div>
+          <div class="loot-stat-box">
+            <div class="k">🏷️ 全團退稅品</div>
+            <div class="v" style="color:var(--crimson);">${r.totalTaxFree} 件</div>
+            <div class="subv">機場先刷 KIOSK</div>
+          </div>
+        </div>
+      `;
+
+      // 3. 7 位團員逐人明細檢查卡
+      const membersHtml = r.memberReports.map(rep => {
+        const m = rep.member;
+        const online = isMemberOnline(m.id);
+        const hasIssue = rep.issues.length > 0 || rep.missingItems.length > 0;
+        const ckOver = rep.lug.checkedKg > rep.lug.checkedLimit;
+        const ckPct = Math.min(100, Math.round((rep.lug.checkedKg / rep.lug.checkedLimit) * 100));
+        const barCls = ckOver ? "over" : (ckPct >= 80 ? "warn" : "");
+
+        const missingTags = rep.missingItems.length === 0
+          ? `<span class="ok-tag">✅ 行李清單全部打勾完成！</span>`
+          : rep.missingItems.map(it => {
+              const isCrit = CRITICAL_CHECK_IDS.includes(it.id);
+              return `<span class="missing-tag" style="${isCrit ? '' : 'background:#fff0cc; border-color:#c47f16; color:#6e3c00;'}">${isCrit ? '❗' : '⬜'} ${escapeHtml(it.text.split("（")[0])}</span>`;
+            }).join("");
+
+        return `
+          <div class="captain-member-card ${rep.issues.length > 0 ? 'has-issue' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <div style="display:flex; align-items:center; gap:9px;">
+                <img class="fw-mini-avatar" style="width:46px; height:46px;" src="${m.avatar}" alt="${m.name}" />
+                <div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <strong style="font-size:18px; color:var(--ink-title);">${m.name}</strong>
+                    <span class="role-tag" style="font-size:12px;">${m.role}</span>
+                    <span class="presence-pill ${online ? 'online' : 'offline'}" style="margin-top:0;"><span class="presence-dot"></span>${online ? '上線' : '離線'}</span>
+                  </div>
+                  <div style="font-size:13.5px; color:var(--ink-muted);">✈️ ${m.flightBack}</div>
+                </div>
+              </div>
+              <button class="sdv-btn sdv-btn-sm" onclick="selectMember('${m.id}'); switchTab('bag')">🔍 切換檢視</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+              <div class="sdv-subpanel" style="padding:8px;">
+                <div style="font-size:13.5px; font-weight:bold;">🎒 行李進度：${rep.done}/${rep.total} (${rep.pct}%)</div>
+                <div class="sdv-bar-wrap" style="height:10px;"><div class="sdv-bar-fill" style="width:${rep.pct}%"></div></div>
+              </div>
+              <div class="sdv-subpanel" style="padding:8px;">
+                <div style="font-size:13.5px; font-weight:bold; ${ckOver ? 'color:var(--crimson);' : ''}">⚖️ 託運：${rep.lug.checkedKg.toFixed(1)}/${rep.lug.checkedLimit}kg ｜ 手提 ${rep.lug.carryOnKg.toFixed(1)}kg</div>
+                <div class="sdv-bar-wrap" style="height:10px;"><div class="sdv-bar-fill ${barCls}" style="width:${ckPct}%"></div></div>
+              </div>
+            </div>
+
+            <div style="font-size:14px; margin-bottom:7px;">
+              <b>尚未勾選項目：</b><br/>
+              <div style="margin-top:3px;">${missingTags}</div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:14px; color:var(--ink-muted); border-top:1px dashed rgba(120,62,18,0.3); padding-top:7px;">
+              <span>🧰 寶箱：已買 <b>${rep.boughtCount}</b> ／ 預計 <b>${rep.plannedCount}</b> ／ 退稅 <b style="color:var(--crimson);">${rep.taxFreeCount}</b> ／ ¥${rep.spentJpy.toLocaleString()}</span>
+              ${rep.loc && rep.loc.lat ? `<a href="https://www.google.com/maps/search/?api=1&query=${rep.loc.lat},${rep.loc.lng}" target="_blank" style="color:var(--sky-dark); font-weight:bold;">📍 ${rep.loc.time} 定位</a>` : `<span>📍 尚未定位</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 4. 留守應援團狀態
+      const supportersHtml = `
+        <div class="sdv-subpanel" style="margin-top:12px;">
+          <strong style="color:var(--sky-dark);">🏠 台灣本營應援團（${SUPPORTER_MEMBERS.length} 位）</strong>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-top:8px;">
+            ${SUPPORTER_MEMBERS.map(sm => {
+              const on = isMemberOnline(sm.id);
+              const wishCnt = (familyState[sm.id].loot || []).length;
+              return `
+                <div class="sdv-card" style="margin-bottom:0; display:flex; align-items:center; gap:9px; padding:9px;">
+                  <img class="fw-mini-avatar" src="${sm.avatar}" alt="${sm.name}" />
+                  <div>
+                    <strong>${sm.name}</strong> <span class="presence-pill ${on ? 'online' : 'offline'}" style="margin-top:0;"><span class="presence-dot"></span>${on ? '上線' : '離線'}</span>
+                    <div style="font-size:13.5px; color:var(--ink-muted);">💌 許願清單：${wishCnt} 項</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = summaryHtml + alertsHtml + wishesHtml + membersHtml + supportersHtml;
+    }
+
+    function copyCaptainReminder() {
+      const r = buildCaptainReportData();
+      let lines = [
+        `👑【${CFG.tripTitle || "旅遊冒險"}・隊長點名檢查】`,
+        `🎒 全團行李完成度：${r.overallPackPct}%（${r.totalDone}/${r.totalTasks}）`,
+        `⚖️ 全團託運重量：${r.totalCheckedKg} / ${r.totalCheckedLimit} kg`,
+        `🏷️ 全團退稅品：${r.totalTaxFree} 件（回程機場先刷 KIOSK！）`,
+        ``
+      ];
+      if (r.alerts.length === 0) {
+        lines.push(`✅ 全員關鍵必帶品（護照／VJW／信用卡／網卡／行動電源）皆已備妥！`);
+      } else {
+        lines.push(`⚠️ 以下團員請記得檢查遺漏項目：`);
+        r.alerts.forEach(a => {
+          lines.push(`• ${a.member.name}：${a.issues.join("；")}`);
+        });
+      }
+      const msg = lines.join("\n");
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast("📋 已複製隊長提醒訊息！快貼到 LINE 群組");
+      }).catch(() => {
+        alert(msg);
+      });
+    }
+
+    // =========================================================================
+    // 9. 每日行程與家族定位雷達渲染
+    // =========================================================================
+    function renderQuest() {
+      const scroller = document.getElementById("day-scroller");
+      scroller.innerHTML = "";
+      ITINERARY_DAYS.forEach(d => {
+        const btn = document.createElement("button");
+        btn.className = "day-pill" + (d.day === selectedDay ? " active" : "");
+        btn.textContent = `Day ${d.day} (${d.date.split(" ")[0]})`;
+        btn.onclick = () => {
+          selectedDay = d.day;
+          renderQuest();
+        };
+        scroller.appendChild(btn);
+      });
+
+      const dayData = ITINERARY_DAYS.find(d => d.day === selectedDay) || ITINERARY_DAYS[0];
+      const member = getMember(currentMemberId);
+      const container = document.getElementById("day-detail-container");
+
+      let branchHtml = "";
+      if (dayData.useBranch) {
+        if (member.inOsakaTrip && member[dayData.useBranch]) {
+          branchHtml = `
+            <div class="special-branch">
+              <img src="${member.sprite}" alt="${member.name}" style="width:52px; height:52px; object-fit:contain; image-rendering:pixelated; flex-shrink:0;" />
+              <div>
+                <div style="font-size:15px; color:var(--leaf-dark); font-weight:bold;">⭐ 【${member.name}】今日專屬分組路線：</div>
+                <div style="font-size:16px; margin-top:3px; color:var(--ink-main);">${member[dayData.useBranch]}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          // 留守應援團看到今日全員分組總覽
+          const allBranches = OSAKA_MEMBERS.map(om =>
+            `<div style="font-size:14.5px; margin-top:4px;">• <b>${om.name}</b>：${om[dayData.useBranch]}</div>`
+          ).join("");
+          branchHtml = `
+            <div class="special-branch" style="display:block;">
+              <div style="font-size:15.5px; color:var(--leaf-dark); font-weight:bold;">👀 【應援視角】今日大阪遠征團分組總覽：</div>
+              ${allBranches}
+            </div>
+          `;
+        }
+      }
+
+      const itemsHtml = dayData.items.map(it => `<span class="equip-tag">${it}</span>`).join("");
+      const eventsHtml = dayData.events.map(ev => `
+        <div class="timeline-row">
+          <div class="time-badge">${ev.time}</div>
+          <div style="font-size:16px; margin-top:3px; color:var(--ink-main);">${ev.desc}</div>
+        </div>
+      `).join("");
+
+      const photoHtml = dayData.photo ? `
+        <div class="day-photo-card">
+          <img src="${dayData.photo}" alt="${dayData.photoCaption || '行程合照'}" />
+          ${dayData.photoCaption ? `<div class="day-photo-caption">${dayData.photoCaption}</div>` : ''}
+        </div>
+      ` : "";
+
+      container.innerHTML = `
+        <div class="sdv-card">
+          <div style="font-size:15px; color:var(--sky-dark); font-weight:bold;">📅 ${CFG.tripYear || "2027"}/${dayData.date} ｜ 🏨 ${dayData.hotel}</div>
+          <h3 style="margin:5px 0 11px 0; font-size:19px; color:var(--ink-title);">${dayData.title}</h3>
+
+          <div class="equip-box">
+            <h4>🎒 今日必帶裝備＆重要票券</h4>
+            <div class="equip-tags">${itemsHtml}</div>
+          </div>
+
+          ${branchHtml}
+
+          <div style="margin-top:13px;">
+            ${eventsHtml}
+          </div>
+
+          ${photoHtml}
+        </div>
+      `;
+    }
+
+    function renderFamilyRadar() {
+      const listEl = document.getElementById("family-radar-list");
+      const items = [];
+      MEMBERS.forEach(m => {
+        const loc = familyState[m.id]?.lastLocation;
+        if (loc && loc.lat && loc.lng) {
+          items.push(`
+            <div class="sdv-card" style="display:flex; justify-content:space-between; align-items:center; gap:9px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img class="fw-mini-avatar" style="width:44px; height:44px;" src="${m.avatar}" alt="${m.name}" />
+                <div>
+                  <strong style="color:var(--ink-title); font-size:17px;">${m.name}</strong>
+                  <div style="font-size:14px; color:var(--ink-muted);">更新時間：${loc.time}</div>
+                  <div style="font-size:14px; color:var(--sky-dark);">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</div>
+                </div>
+              </div>
+              <a href="https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}&travelmode=walking" target="_blank" class="sdv-btn sdv-btn-blue sdv-btn-sm">🧭 去找他</a>
+            </div>
+          `);
+        }
+      });
+
+      if (items.length > 0) {
+        listEl.innerHTML = items.join("");
+      }
+    }
+
+    function renderAll() {
+      renderHud();
+      renderTavernStrip();
+      renderParty();
+      renderChecklist();
+      renderLuggageWeight();
+      renderLoot();
+      renderQuest();
+      renderFamilyRadar();
+      renderCaptainDashboard();
+      if (window.TavernEngine) window.TavernEngine.refreshTags();
+    }
+
+    // =========================================================================
+    // 10. GPS 迷路求救與導航功能
+    // =========================================================================
+    let currentCoords = null;
+
+    function locateMe() {
+      const out = document.getElementById("gps-output");
+      const mapLink = document.getElementById("my-map-link");
+      out.innerHTML = "🛰️ 正在取得最新 GPS 座標，請稍候...";
+
+      if (!navigator.geolocation) {
+        out.innerHTML = "❌ 此瀏覽器不支援 GPS 定位功能。";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy);
+          const nowStr = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+
+          currentCoords = { lat, lng, time: nowStr };
+          out.innerHTML = `
+            緯度 Lat：<b>${lat.toFixed(6)}</b><br/>
+            經度 Lng：<b>${lng.toFixed(6)}</b>（誤差約 ${acc} 公尺）<br/>
+            <span style="font-size:14px; color:var(--leaf-dark); font-weight:bold;">✔ 更新於 ${nowStr}</span>
+          `;
+          mapLink.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+          familyState[currentMemberId].lastLocation = currentCoords;
+          syncMemberToCloud(currentMemberId);
+          renderFamilyRadar();
+          renderCaptainDashboard();
+        },
+        err => {
+          out.innerHTML = `⚠️ 無法取得定位（請確認手機已開啟「位置/GPS權限」）。<br/><span style="font-size:14px; color:var(--ink-muted);">你仍可直接點擊下方 4 個關鍵地點按鈕開啟 Google Maps 導航！</span>`;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function copySosMessage() {
+      const m = getMember(currentMemberId);
+      let msg = `🆘【${CFG.tripTitle || "旅遊求救"}】我是 ${m.name}，我目前迷路了！\n`;
+      if (currentCoords) {
+        msg += `📍 我的位置：https://www.google.com/maps/search/?api=1&query=${currentCoords.lat},${currentCoords.lng}\n`;
+        msg += `座標：${currentCoords.lat.toFixed(6)}, ${currentCoords.lng.toFixed(6)}`;
+      } else {
+        msg += `（手機暫時抓不到 GPS，請打電話或 LINE 聯絡我）`;
+      }
+
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast("已複製求救位置！快貼到 LINE 群組");
+      }).catch(() => {
+        alert(msg);
+      });
+    }
+
+    // =========================================================================
+    // 11. Tab 切換與小工具
+    // =========================================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+
+      const targetView = document.getElementById("view-" + tabName);
+      if (targetView) targetView.classList.add("active");
+      const targetTab = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+      if (targetTab) targetTab.classList.add("active");
+
+      if (window.TavernEngine) {
+        if (tabName === "tavern" && !window.TavernEngine.isInitialized()) {
+          window.TavernEngine.init(MEMBERS, currentMemberId);
+        }
+        window.TavernEngine.setActive(tabName === "tavern");
+      }
+      if (tabName === "sos") {
+        locateMe();
+      }
+      if (tabName === "captain") {
+        renderCaptainDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      t.textContent = text;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2300);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("new-item-input").addEventListener("keypress", e => {
+      if (e.key === "Enter") addTodoItem();
+    });
+    document.getElementById("loot-name-input").addEventListener("keypress", e => {
+      if (e.key === "Enter") submitLootForm();
+    });
+
+    // 初始化啟動（預設顯示第一頁「隊伍／個人資訊」，進入酒館時再懶載入 Three.js 省電）
+    initDefaultState();
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
